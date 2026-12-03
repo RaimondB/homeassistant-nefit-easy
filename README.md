@@ -23,6 +23,18 @@ dependency.
 - **Switches**: hot-water supply, fireplace mode.
 - **Gas Usage History**: daily gas-usage history into the Energy dashboard.
 
+## Supported Home Assistant versions
+
+Requires **Home Assistant 2025.12.0 or newer**.
+
+Home Assistant only supports its latest release, so this integration
+supports the Home Assistant releases from about the **last 12 months**. The
+minimum is raised in a deliberate batch about twice a year, and every raise
+is released as a new **major version** (HACS won't install a release on a
+Home Assistant older than its minimum). CI tests the minimum
+and the latest release on every pull request. Details:
+[CONTRIBUTING.md](CONTRIBUTING.md#platform-support-policy).
+
 ## Installation (HACS)
 
 1. HACS → Integrations → ⋮ → Custom repositories → add

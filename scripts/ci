@@ -14,7 +14,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 VENV=".venv"
-PY="${PYTHON:-python3}"
+# The floor HA in requirements_test.txt (2025.12) needs Python >= 3.13.
+PY="${PYTHON:-}"
+if [ -z "$PY" ]; then
+  for c in python3.13 python3.14 python3; do
+    if command -v "$c" >/dev/null 2>&1; then PY="$c"; break; fi
+  done
+fi
 
 if [ ! -d "$VENV" ]; then
   echo "==> Creating venv ($PY)"
@@ -33,6 +39,13 @@ if [ ! -d "$VENV" ]; then
 else
   # shellcheck disable=SC1091
   source "$VENV/bin/activate"
+fi
+
+if ! python -c 'import sys; sys.exit(sys.version_info < (3, 13))'; then
+  echo "ERROR: $VENV is $(python -V); requirements_test.txt needs Python >= 3.13." >&2
+  echo "       rm -rf $VENV and re-run with PYTHON=/path/to/python3.13" >&2
+  echo "       (e.g. from 'uv python install 3.13')." >&2
+  exit 1
 fi
 
 run_lint()   { echo "==> ruff check";          ruff check .; }
