@@ -12,6 +12,14 @@ updates:
       include: "scope"
     reviewers:
       - raimondb
+    # requirements_test.txt pins the *floor* test environment (minimum HA,
+    # the manifest's slixmpp floor, and a pycares cap that HA 2025.12 needs)
+    # on purpose; bumping them would stop testing the floor. CI's 3.14 leg
+    # already tracks the latest.
+    ignore:
+      - dependency-name: "pytest-homeassistant-custom-component"
+      - dependency-name: "slixmpp"
+      - dependency-name: "pycares"
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

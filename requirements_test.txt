@@ -1,9 +1,15 @@
-# Pin pytest-homeassistant-custom-component: it transitively pins an exact
-# Home Assistant (and thus cryptography). Leaving it unpinned lets pip
-# backtrack into ancient HA when any constraint conflicts.
-# cryptography is intentionally NOT listed here — Home Assistant pins it
-# (currently 44.x); our manifest only needs the >=41 floor. slixmpp is
-# not an HA dependency, so it must be pinned explicitly.
-pytest-homeassistant-custom-component==0.13.205
+# Floor test environment: the oldest Home Assistant this integration
+# supports (hacs.json "homeassistant") plus the manifest's slixmpp floor.
+# CI's "test (3.13)" leg installs exactly this file and scripts/ci uses it
+# locally (needs Python >= 3.13); "test (3.14)" floats to the latest HA and
+# the latest slixmpp (see .github/workflows/ci.yml). Dependabot ignores
+# these floor pins. Policy for raising the floor: CONTRIBUTING.md.
+#
+# phacc 0.13.298 pins Home Assistant 2025.12.0. phacc pins an exact HA (and
+# thus cryptography etc.); don't add those here or pip backtracks.
+pytest-homeassistant-custom-component==0.13.298
+# HA 2025.12.0 pins aiodns 3.5.0 but not pycares; pycares 5 removed
+# ares_query_a_result, so aiohttp fails to import. HA's own image shipped 4.x.
+pycares<5
 ruff
-slixmpp==1.17.0
+slixmpp==1.15.0
