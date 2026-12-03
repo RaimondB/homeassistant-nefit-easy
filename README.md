@@ -33,7 +33,7 @@ minimum is raised in a deliberate batch about twice a year, and every raise
 is released as a new **major version** (HACS won't install a release on a
 Home Assistant older than its minimum). CI tests the minimum
 and the latest release on every pull request. Details:
-[CONTRIBUTING.md](CONTRIBUTING.md#platform-support-policy).
+[CONTRIBUTING.md](CONTRIBUTING.md#3-platform-support-policy).
 
 ## Installation (HACS)
 
