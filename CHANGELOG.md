@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v0.3.1...homeassistant-nefit-easy-v1.0.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* Requires Home Assistant 2025.12.0 or later.
+
+### Bug Fixes
+
+* require Home Assistant 2025.12.0 or later ([3092940](https://github.com/RaimondB/homeassistant-nefit-easy/commit/3092940d73001ea5552dba5cdda8fbcb67b81ae7))
+
 ## [0.3.1](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v0.3.0...homeassistant-nefit-easy-v0.3.1) (2026-11-08)
 
 
