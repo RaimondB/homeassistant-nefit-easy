@@ -19,9 +19,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v5
+        id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # The Marketplace installs the nefit_easy.zip release asset (hacs.json
+      # zip_release), which GitHub counts in the asset's download_count.
+      # release-please creates the release as a draft, with its tag
+      # (force-tag-creation), so it is published only once the zip is
+      # attached: the Marketplace never sees a release without it.
+      - uses: actions/checkout@v7
+        if: ${{ steps.release.outputs.release_created }}
+        with:
+          ref: ${{ steps.release.outputs.tag_name }}
+      - name: Attach nefit_easy.zip and publish the release
+        if: ${{ steps.release.outputs.release_created }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+          ZIP: ${{ runner.temp }}/nefit_easy.zip
+        run: |
+          python3 scripts/build_release_zip.py "$TAG" "$ZIP"
+          gh release upload "$TAG" "$ZIP" --clobber
+          gh release edit "$TAG" --draft=false --latest
 
       # release-please pushes the release PR as github-actions[bot]. GitHub
       # parks the pull_request runs of such a push as "action_required" until
