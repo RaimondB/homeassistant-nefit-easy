@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.0.0...homeassistant-nefit-easy-v1.0.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **climate:** use the native temperature API of HA 2026.12 ([491847f](https://github.com/RaimondB/homeassistant-nefit-easy/commit/491847f9fd135d2a45c28f17dba933431844ab53))
+* **climate:** use the native temperature API of HA 2026.12 ([64ea037](https://github.com/RaimondB/homeassistant-nefit-easy/commit/64ea037f02cbc4a822e3775f3b01e9503e21fa4c))
+
 ## [1.0.0](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v0.3.1...homeassistant-nefit-easy-v1.0.0) (2026-12-03)
 
 
