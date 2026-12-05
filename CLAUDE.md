@@ -7,3 +7,9 @@ jobs, commit/semver rules (release-please), and the platform support policy
 a major release).
 
 Pushes, PRs and releases are public and need the user's approval.
+
+Lessons learned (release PR checks, HA deprecations, Marketplace listing,
+hassfest/HACS gotchas) live in the `ha-integration-dev` skill,
+`.claude/skills/ha-integration-dev/SKILL.md`. It is identical in
+homeassistant-nefit-easy and homeassistant-justnimbus: when you learn
+something, update it in both.
