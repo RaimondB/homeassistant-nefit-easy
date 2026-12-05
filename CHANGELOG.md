@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.0...homeassistant-nefit-easy-v1.2.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* ship each release as a nefit_easy.zip asset to count installs ([91fc275](https://github.com/RaimondB/homeassistant-nefit-easy/commit/91fc2756bec305c433aa0274ace6e46dc8e631d5))
+* ship each release as a nefit_easy.zip asset to count installs ([f70267d](https://github.com/RaimondB/homeassistant-nefit-easy/commit/f70267d77c9103c2b501171a6f7f36613ef1e66d))
+
 ## [1.2.0](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.1.0...homeassistant-nefit-easy-v1.2.0) (2026-12-05)
 
 
