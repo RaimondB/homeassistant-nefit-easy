@@ -37,7 +37,10 @@ applies to people and to AI assistants (see `CLAUDE.md`).
    update through HACS and restart Home Assistant. release-please pushes
    as `github-actions[bot]`, whose pull-request runs GitHub parks until
    approved, so `release.yml` approves them to give the release PR its
-   required checks; no manual commit or approval is needed.
+   required checks; no manual commit or approval is needed. The
+   release is created as a draft; `release.yml` attaches `<domain>.zip`
+   (`scripts/build_release_zip.py`, what the Marketplace installs via
+   `hacs.json` `zip_release`) and only then publishes it.
 
 Dependabot PRs follow the same path. `dependabot-auto-merge.yml`
 auto-merges (squash) pip patch/minor updates and `actions/*` updates once

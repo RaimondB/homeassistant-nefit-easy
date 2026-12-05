@@ -15,7 +15,9 @@
           "path": "pyproject.toml",
           "jsonpath": "$.project.version"
         }
-      ]
+      ],
+      "draft": true,
+      "force-tag-creation": true
     }
   }
 }

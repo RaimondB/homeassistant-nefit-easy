@@ -232,6 +232,29 @@ No foreground sleep loops. After every mutating call, read back its effect
 text means the subcommand doesn't exist (`gh pr update-branch` looked like
 success and a wait loop then hung forever).
 
+### Release ZIP asset (install counts)
+
+Marketplace/HACS downloads of the tagged source aren't counted by GitHub;
+release asset downloads are (`gh api repos/O/R/releases -q
+'.[0].assets[]|{name,download_count}'`). HA analytics doesn't list custom
+integrations. So both repos ship `<domain>.zip`:
+
+- `hacs.json`: `"zip_release": true, "filename": "<domain>.zip"`. HA 2026.12
+  Marketplace (`components/marketplace/repositories/base.py`) then downloads
+  that asset and extracts it **straight into** `custom_components/<domain>/`:
+  files at the zip root, no `custom_components/<domain>/` prefix. It reads
+  `hacs.json` **at the tag being installed**, so older releases without
+  `zip_release` still install from source: no backfill needed.
+- `scripts/build_release_zip.py <tag> <out.zip>` builds it (no caches) and
+  refuses a manifest version that doesn't match the tag. Runs locally too
+  (no `zip` binary needed).
+- Race: the Marketplace must never see a release without its zip.
+  `release-please-config.json` has `"draft": true` + `"force-tag-creation":
+  true` (drafts get no tag otherwise, which breaks release-please). In
+  `release.yml`, when `steps.release.outputs.release_created`: checkout the
+  tag, build, `gh release upload`, then `gh release edit --draft=false
+  --latest`. The Marketplace ignores drafts.
+
 ## Marketplace (HACS) listing
 
 Since HA 2026.11 HACS ships inside HA as the **Marketplace** (Settings →

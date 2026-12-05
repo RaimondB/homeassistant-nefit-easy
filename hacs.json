@@ -1,5 +1,7 @@
 {
   "name": "Nefit/Bosch Easy",
   "render_readme": true,
-  "homeassistant": "2025.12.0"
+  "homeassistant": "2025.12.0",
+  "zip_release": true,
+  "filename": "nefit_easy.zip"
 }
