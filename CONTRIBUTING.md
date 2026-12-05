@@ -35,9 +35,9 @@ applies to people and to AI assistants (see `CLAUDE.md`).
    next version and changelog, computed from the commit messages. Merging
    that PR tags the release and creates the GitHub release. Users then
    update through HACS and restart Home Assistant. release-please pushes
-   with `GITHUB_TOKEN`, which starts no workflows, so `release.yml`
-   dispatches `ci.yml` and `validate.yml` on the release branch to give
-   the release PR its required checks; no manual commit is needed.
+   as `github-actions[bot]`, whose pull-request runs GitHub parks until
+   approved, so `release.yml` approves them to give the release PR its
+   required checks; no manual commit or approval is needed.
 
 Dependabot PRs follow the same path. `dependabot-auto-merge.yml`
 auto-merges (squash) pip patch/minor updates and `actions/*` updates once

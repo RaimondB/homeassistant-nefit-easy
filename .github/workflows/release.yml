@@ -10,7 +10,7 @@ on:
     branches: [main]
 
 permissions:
-  actions: write        # dispatch the release PR's checks
+  actions: write        # approve the release PR's parked checks
   contents: write
   pull-requests: write
 
@@ -23,19 +23,28 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-      # release-please pushes the release PR with GITHUB_TOKEN, and pushes by
-      # GITHUB_TOKEN start no workflows, so the PR would never get its
-      # required checks. GITHUB_TOKEN may dispatch workflows, so run them on
-      # the release branch here: their checks land on the PR's head commit.
-      - name: Run the required checks on the release PR
+      # release-please pushes the release PR as github-actions[bot]. GitHub
+      # parks the pull_request runs of such a push as "action_required" until
+      # someone approves them, so the PR never gets its required checks
+      # (checks from dispatched runs don't count for the PR). Approve them
+      # here. Runs appear with some delay, so keep approving for ~2 minutes.
+      - name: Approve the release PR's parked checks
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           BRANCH: release-please--branches--main--components--${{ github.event.repository.name }}
         run: |
-          if gh api "repos/$REPO/branches/$BRANCH" --silent 2>/dev/null; then
-            gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
-            gh workflow run validate.yml --repo "$REPO" --ref "$BRANCH"
-          else
-            echo "No open release branch; nothing to check."
+          sha=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open \
+            --json headRefOid --jq '.[0].headRefOid // empty')
+          if [ -z "$sha" ]; then
+            echo "No open release PR; nothing to approve."
+            exit 0
           fi
+          for _ in $(seq 1 12); do
+            for id in $(gh api "repos/$REPO/actions/runs?head_sha=$sha&event=pull_request" \
+                --jq '.workflow_runs[] | select(.conclusion == "action_required") | .id'); do
+              echo "Approving run $id"
+              gh api -X POST "repos/$REPO/actions/runs/$id/approve" --silent
+            done
+            sleep 10
+          done
