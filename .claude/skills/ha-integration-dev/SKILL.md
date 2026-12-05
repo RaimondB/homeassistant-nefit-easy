@@ -195,12 +195,27 @@ approve. Manual fallback: the same `approve` call.
   `gh api -X PUT repos/O/R/pulls/<n>/update-branch` — `gh pr update-branch`
   does not exist in the installed gh (it prints help and looks like success).
   That push is by the user, so its runs are not parked. Never `--admin`.
-- Merge the release PR (`gh pr merge <n> --merge --delete-branch`), then
-  confirm `gh release view <repo>-v<version>`.
-- Wait on CI with a bounded loop that prints state (e.g. until
-  `mergeStateStatus` leaves BLOCKED/UNKNOWN, max ~7 min), and verify each step
-  actually took effect — never an unbounded wait on a condition that may never
-  change.
+- Merging a release PR (only after the user approved the release): update it
+  if BEHIND, then `gh pr merge <n> --auto --merge --delete-branch` — GitHub
+  merges it the moment it is green. Afterwards only confirm
+  `gh release view <repo>-v<version>`.
+
+### Waiting on CI: don't block
+
+1. **Default: no wait.** Let GitHub do it: every PR gets
+   `gh pr merge --auto --merge --delete-branch`, and so does an approved
+   release PR (see above).
+2. **When the result is needed** for the next step (e.g. links to passing
+   runs for a hacs/default PR): wait in the background
+   (`run_in_background`) and keep talking; use commands that end exactly when
+   done: `gh run watch <id> --exit-status`, `gh pr checks <n> --watch`.
+3. **To follow progress**, stream state changes (Monitor) instead of one silent
+   result at the end.
+
+No foreground sleep loops. After every mutating call, read back its effect
+(new head SHA, PR state, run status) before relying on it — gh printing help
+text means the subcommand doesn't exist (`gh pr update-branch` looked like
+success and a wait loop then hung forever).
 
 ## Marketplace (HACS) listing
 
