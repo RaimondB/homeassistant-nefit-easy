@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.1.0...homeassistant-nefit-easy-v1.2.0) (2026-12-05)
+
+
+### Features
+
+* add Marketplace categories and connectivity to the manifest ([ae50eb3](https://github.com/RaimondB/homeassistant-nefit-easy/commit/ae50eb30ffdff980ac71c9576f2c51eb22c78bee))
+
 ## [1.1.0](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.0.1...homeassistant-nefit-easy-v1.1.0) (2026-12-05)
 
 
