@@ -5,6 +5,8 @@
 name: CI
 
 on:
+  # Dispatched by release.yml on the release-please branch (see there).
+  workflow_dispatch:
   pull_request:
     branches:
       - main
@@ -62,4 +64,4 @@ jobs:
         with:
           fetch-depth: 0   # needs the base branch and the PR's commits
       - name: Raised minimum versions are marked breaking
-        run: python3 scripts/check_floor_semver.py "origin/${{ github.base_ref }}"
+        run: python3 scripts/check_floor_semver.py "origin/${{ github.base_ref || 'main' }}"

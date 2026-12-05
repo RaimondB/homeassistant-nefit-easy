@@ -4,10 +4,16 @@
   "after_dependencies": [
     "recorder"
   ],
+  "categories": [
+    "climate.thermostats_heating"
+  ],
   "codeowners": [
     "@RaimondB"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "documentation": "https://github.com/RaimondB/homeassistant-nefit-easy",
   "integration_type": "device",
   "iot_class": "cloud_polling",

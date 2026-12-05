@@ -10,6 +10,7 @@ on:
     branches: [main]
 
 permissions:
+  actions: write        # dispatch the release PR's checks
   contents: write
   pull-requests: write
 
@@ -21,3 +22,20 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # release-please pushes the release PR with GITHUB_TOKEN, and pushes by
+      # GITHUB_TOKEN start no workflows, so the PR would never get its
+      # required checks. GITHUB_TOKEN may dispatch workflows, so run them on
+      # the release branch here: their checks land on the PR's head commit.
+      - name: Run the required checks on the release PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: release-please--branches--main--components--${{ github.event.repository.name }}
+        run: |
+          if gh api "repos/$REPO/branches/$BRANCH" --silent 2>/dev/null; then
+            gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
+            gh workflow run validate.yml --repo "$REPO" --ref "$BRANCH"
+          else
+            echo "No open release branch; nothing to check."
+          fi

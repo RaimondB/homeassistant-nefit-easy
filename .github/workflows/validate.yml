@@ -1,6 +1,8 @@
 name: Validate
 
 on:
+  # Dispatched by release.yml on the release-please branch (see there).
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
