@@ -5,8 +5,7 @@
 name: CI
 
 on:
-  # Dispatched by release.yml on the release-please branch (see there).
-  workflow_dispatch:
+  workflow_dispatch:   # manual re-runs
   pull_request:
     branches:
       - main
