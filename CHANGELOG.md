@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.0.1...homeassistant-nefit-easy-v1.1.0) (2026-12-05)
+
+
+### Features
+
+* ship brand images in the integration for HA and the Marketplace ([a6d5d64](https://github.com/RaimondB/homeassistant-nefit-easy/commit/a6d5d64c3310ea8440918fc76498c4c36267a788))
+* ship brand images in the integration for HA and the Marketplace ([cb01560](https://github.com/RaimondB/homeassistant-nefit-easy/commit/cb015600be5c15263f8c3893e69b15eab685759d))
+
 ## [1.0.1](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.0.0...homeassistant-nefit-easy-v1.0.1) (2026-12-05)
 
 
