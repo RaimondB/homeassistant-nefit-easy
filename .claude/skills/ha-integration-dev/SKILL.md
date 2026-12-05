@@ -108,6 +108,21 @@ release, so keep the floor and provide **both** APIs:
 - Don't read the deprecated names in tests run against the new HA: reads log
   "Detected code that reads the deprecated …".
 
+## New entities: area-prefixed entity_ids, startup state
+
+- **HA 2026.12 prefixes the device's area to new entity_ids**: a new sensor
+  `pump_runtime_measured` on a device in area "Hal" registered as
+  `sensor.hal_justnimbus_pump_runtime_measured`. Existing entities keep
+  their ids. When a release adds an entity, tell the deploy side the id may
+  carry the area prefix (rename it, or update dashboards to match).
+- **Derived entities need a defined startup state.** JustNimbus publishes
+  `sensor/waterflow/out` only while water flows, so after a restart with the
+  pump idle no message arrives: a binary sensor derived from it stays
+  `unknown` unless it starts at off (as the flow sensor starts at 0). Ask
+  for every derived entity: what is its state if the source topic is silent?
+- `entity_registry_enabled_default=False` only affects new installs;
+  existing registry entries stay enabled. Say so in the release notes.
+
 ## Config/options flow: schema must be frontend-serializable
 
 A `vol.Schema` value that is a **bare callable** (e.g. a `_positive_int`
