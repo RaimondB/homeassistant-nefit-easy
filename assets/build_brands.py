@@ -1,8 +1,12 @@
-"""Build home-assistant/brands-compatible PNGs from the SVG sources.
+"""Build the integration's brand PNGs from the SVG sources.
 
+Output goes to ``custom_components/nefit_easy/brand/``, which Home Assistant
+(2026.3+) and the Marketplace serve as the integration's own brand images.
 Brands rules enforced here:
   * icon.png  == 256x256, icon@2x.png  == 512x512 (square)
-  * logo.png  longest side == 256, logo@2x.png longest side == 512
+  * logo.png  shortest side == 128, logo@2x.png shortest side == 256
+  * dark_logo*.png: same logo with light text, for dark themes (the icon's
+    dark dial needs no dark variant)
   * all PNGs trimmed of transparent border, transparent background
 
 SVGs are the single source of truth; this only rasterizes (rsvg-convert)
@@ -18,8 +22,11 @@ import subprocess
 from PIL import Image
 
 HERE = os.path.dirname(__file__)
-OUT = os.path.join(HERE, "brands")
+OUT = os.path.join(HERE, "..", "custom_components", "nefit_easy", "brand")
 ALPHA_FLOOR = 12  # ignore faint glow halo when trimming
+
+# logo.svg text colours -> light equivalents for dark_logo*.png
+_DARK_TEXT = {"#1b2027": "#f1f3f6", "#5b6472": "#aab2bf"}
 
 RSVG = shutil.which("rsvg-convert")
 if RSVG is None:  # pragma: no cover - build-tool guard
@@ -58,13 +65,20 @@ def build_icon() -> None:
     # Render big, trim the halo, force a centred square, resize exactly.
     base = _square(_trim(_rasterize(os.path.join(HERE, "icon.svg"), 1024)))
     for name, px in (("icon.png", 256), ("icon@2x.png", 512)):
-        base.resize((px, px), Image.LANCZOS).save(os.path.join(OUT, name))
+        base.resize((px, px), Image.LANCZOS).save(
+            os.path.join(OUT, name), optimize=True
+        )
 
 
-def build_logo() -> None:
+def build_logo(prefix: str = "", recolor: dict[str, str] | None = None) -> None:
+    with open(os.path.join(HERE, "logo.svg"), encoding="utf-8") as fh:
+        svg = fh.read()
+    for old, new in (recolor or {}).items():
+        svg = svg.replace(old, new)
     # rsvg keeps the SVG aspect when only width is given.
     raw = subprocess.run(  # noqa: S603  # local build tool
-        [RSVG, "-w", "1960", os.path.join(HERE, "logo.svg")],
+        [RSVG, "-w", "1960", "-"],
+        input=svg.encode(),
         check=True,
         capture_output=True,
     ).stdout
@@ -73,18 +87,19 @@ def build_logo() -> None:
         fh.write(raw)
     img = _trim(Image.open(tmp).convert("RGBA"))
     os.remove(tmp)
-    for name, longest in (("logo.png", 256), ("logo@2x.png", 512)):
+    for name, shortest in ((f"{prefix}logo.png", 128), (f"{prefix}logo@2x.png", 256)):
         w, h = img.size
-        scale = longest / max(w, h)
+        scale = shortest / min(w, h)
         img.resize(
             (max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS
-        ).save(os.path.join(OUT, name))
+        ).save(os.path.join(OUT, name), optimize=True)
 
 
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
     build_icon()
     build_logo()
+    build_logo("dark_", _DARK_TEXT)
     for f in sorted(os.listdir(OUT)):
         if f.endswith(".png"):
             with Image.open(os.path.join(OUT, f)) as im:
