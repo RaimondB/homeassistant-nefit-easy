@@ -22,6 +22,5 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # brands requires submitting the domain to home-assistant/brands;
-          # not required for a custom (non-default) HACS repo.
-          ignore: brands
+          # No ignores: the Marketplace catalog (hacs/default) requires every
+          # check to pass. Brands pass via custom_components/nefit_easy/brand/.
