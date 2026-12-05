@@ -64,7 +64,7 @@ class NefitClimate(NefitEntity, ClimateEntity):
     """The thermostat."""
 
     _attr_name = None
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_hvac_modes = [HVACMode.HEAT, HVACMode.AUTO]
     _attr_preset_modes = [PRESET_NONE, PRESET_FIREPLACE]
     _attr_supported_features = (
@@ -83,14 +83,23 @@ class NefitClimate(NefitEntity, ClimateEntity):
         return (self.coordinator.data or {}).get("uiStatus", {})
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         val = self._status.get("IHT")
         return float(val) if val is not None else None
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         val = self._status.get("TSP")
         return float(val) if val is not None else None
+
+    # Pre-2026.12 names for the supported floor (hacs.json), whose
+    # ClimateEntity has no native_* API. HA 2026.12+ serves the native_*
+    # members above and ignores these without a deprecation warning, as a
+    # class providing both is treated as migrated. Drop them once the floor
+    # is >= 2026.12 (HA removes the old names in 2027.11).
+    _attr_temperature_unit = _attr_native_temperature_unit
+    current_temperature = native_current_temperature
+    target_temperature = native_target_temperature
 
     @property
     def hvac_mode(self) -> HVACMode:

@@ -75,6 +75,28 @@ async def test_set_temperature_flip_observed_via_refresh(hass) -> None:
     assert entity.hvac_mode is HVACMode.HEAT
 
 
+async def test_temperatures_native_and_legacy_names(hass) -> None:
+    entity = _climate(hass, {"IHT": "19.5", "TSP": "21"})
+    assert entity.native_current_temperature == 19.5
+    assert entity.native_target_temperature == 21.0
+    # Pre-2026.12 floor reads these names; 2026.12+ aliases them to native.
+    assert entity.current_temperature == 19.5
+    assert entity.target_temperature == 21.0
+
+
+def test_no_deprecated_temperature_api_warning(caplog) -> None:
+    """HA 2026.12+ warns at class creation for the old temperature names.
+
+    Defining a subclass re-runs ClimateEntity.__init_subclass__, which logs
+    "provides the deprecated ..." unless the native API is provided too.
+    """
+
+    class _Probe(NefitClimate):
+        pass
+
+    assert "provides the deprecated" not in caplog.text
+
+
 async def test_preset_modes_are_settable_only(hass) -> None:
     entity = _climate(hass, {})
     assert entity.preset_modes == ["none", "fireplace"]
