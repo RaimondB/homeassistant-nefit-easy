@@ -255,6 +255,26 @@ integrations. So both repos ship `<domain>.zip`:
   tag, build, `gh release upload`, then `gh release edit --draft=false
   --latest`. The Marketplace ignores drafts.
 
+### Bootstrapping a new integration repo
+
+Order matters (homeassistant-color-orchestrator, 2026-12-06):
+1. Build and run `scripts/ci` locally; `git init -b main`, one commit.
+2. `gh repo create O/R --public` **empty** (no `--push`), then before the
+   first push: `allow_auto_merge`, Actions workflow permissions
+   (`can_approve_pull_request_reviews=true`, or release-please can't open its
+   PR), topics, Dependabot alerts/fixes, secret scanning + push protection.
+3. Push `main`, then branch protection: same required checks (`hassfest`,
+   `hacs`, `test (3.13)`, `test (3.14)`, `floor-semver`), `strict: true`.
+4. release-please opens the release PR; `release.yml` approves its parked
+   checks; `gh pr merge --auto`.
+- **The first release is 1.0.0**, whatever `.release-please-manifest.json`
+  says (0.0.0 was ignored: with no release tag release-please uses its
+  default initial version). For a 0.x start set `"initial-version": "0.1.0"`
+  in `release-please-config.json` before the first push.
+- The HACS check can't run locally before the repo exists on GitHub.
+- Reference vectors from the old implementation make good parity tests
+  (color-orchestrator: npm color-temperature RGB and SunCalc Kelvin).
+
 ## Marketplace (HACS) listing
 
 Since HA 2026.11 HACS ships inside HA as the **Marketplace** (Settings →
