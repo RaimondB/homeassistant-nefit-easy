@@ -35,14 +35,57 @@ Home Assistant older than its minimum). CI tests the minimum
 and the latest release on every pull request. Details:
 [CONTRIBUTING.md](CONTRIBUTING.md#3-platform-support-policy).
 
-## Installation (HACS)
+## Installation
 
-1. HACS → Integrations → ⋮ → Custom repositories → add
-   `https://github.com/RaimondB/homeassistant-nefit-easy` (category:
-   Integration).
-2. Install **Nefit/Bosch Easy**, restart Home Assistant.
-3. Settings → Devices & Services → Add Integration → *Nefit/Bosch Easy*.
-4. Enter **serial number**, **access key** and **password** (the same
+Requires Home Assistant 2025.12.0 or newer (see
+[Supported Home Assistant versions](#supported-home-assistant-versions)).
+
+[![Open this repository in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=RaimondB&repository=homeassistant-nefit-easy&category=integration)
+
+> **Not in the default catalog yet.** The listing is waiting for review
+> ([hacs/default#15718](https://github.com/hacs/default/pull/15718)). Until it
+> is accepted, search won't find **Nefit/Bosch Easy**: use
+> [Custom repository](#custom-repository) below.
+
+### Marketplace (Home Assistant 2026.11 and newer, recommended)
+
+1. Open **Settings → Marketplace** and search for **Nefit/Bosch Easy**, or select the
+   button above to open this repository in the Marketplace.
+2. Download **Nefit/Bosch Easy** and restart Home Assistant.
+
+New versions show up under **Settings → Updates**. Already installed
+Nefit/Bosch Easy with HACS? There's nothing to do: Home Assistant moves it into the
+Marketplace the first time it starts on 2026.11.
+
+### HACS (Home Assistant 2026.10 and older)
+
+1. Open HACS and search for **Nefit/Bosch Easy**, or select the button above to open
+   this repository in HACS.
+2. Download **Nefit/Bosch Easy** and restart Home Assistant.
+
+### Custom repository
+
+If Nefit/Bosch Easy does not appear in search:
+
+1. Add `https://github.com/RaimondB/homeassistant-nefit-easy` as a custom repository of type **Integration**:
+   - **Marketplace**: add it as a custom repository from the Marketplace
+     menu. The Marketplace asks you to connect GitHub once for this; browsing
+     and installing from the catalog don't need it.
+   - **HACS**: open the menu (⋮), choose **Custom repositories**, and add the
+     URL with category **Integration**.
+2. Download **Nefit/Bosch Easy** and restart Home Assistant.
+
+### Manual
+
+Download `nefit_easy.zip` from the
+[latest release](https://github.com/RaimondB/homeassistant-nefit-easy/releases/latest), extract it into
+`<config>/custom_components/nefit_easy/`, and restart Home Assistant. Manual
+installs don't get update notifications.
+
+### Set up
+
+1. Go to **Settings → Devices & services → Add integration → Nefit/Bosch Easy**.
+2. Enter the **serial number**, **access key** and **password** (the same
    credentials the Bosch/Nefit app uses).
 
 ## Gas-usage statistics (optional)
