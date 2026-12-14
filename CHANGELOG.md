@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.2](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.1...homeassistant-nefit-easy-v1.2.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* add the reauth flow that ConfigEntryAuthFailed starts ([46990ca](https://github.com/RaimondB/homeassistant-nefit-easy/commit/46990ca1f393baf375d286ef7c018b3c6b75079e))
+* add the reauth flow that ConfigEntryAuthFailed starts ([a565415](https://github.com/RaimondB/homeassistant-nefit-easy/commit/a5654151b7fe904846199599598dae78d289d9cb))
+
 ## [1.2.1](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.0...homeassistant-nefit-easy-v1.2.1) (2026-12-05)
 
 
