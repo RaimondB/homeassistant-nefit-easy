@@ -88,6 +88,11 @@ installs don't get update notifications.
 2. Enter the **serial number**, **access key** and **password** (the same
    credentials the Bosch/Nefit app uses).
 
+If the Nefit cloud stops accepting the credentials (for example after a
+password change in the app), Home Assistant shows a **Reconfigure** /
+**re-authenticate** notification for the integration: enter the access key
+and new password there. The entry keeps its devices, entities and history.
+
 ## Gas-usage statistics (optional)
 
 The boiler stores a daily gas-usage history that can be published as
