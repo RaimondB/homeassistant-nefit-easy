@@ -9,6 +9,14 @@
           "access_key": "Access key",
           "password": "Password"
         }
+      },
+      "reauth_confirm": {
+        "title": "Nefit/Bosch Easy: sign in again",
+        "description": "The Nefit cloud no longer accepts the credentials for serial number {serial}. Enter the access key and password from the Nefit/Bosch Easy app.",
+        "data": {
+          "access_key": "Access key",
+          "password": "Password"
+        }
       }
     },
     "error": {
@@ -16,7 +24,8 @@
       "cannot_connect": "Could not connect to the Nefit cloud."
     },
     "abort": {
-      "already_configured": "This Nefit Easy is already configured."
+      "already_configured": "This Nefit Easy is already configured.",
+      "reauth_successful": "The new credentials work. The integration has been reloaded."
     }
   },
   "options": {

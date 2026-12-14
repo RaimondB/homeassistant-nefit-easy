@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
@@ -77,6 +78,58 @@ class NefitConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+    async def async_step_reauth(
+        self, entry_data: Mapping[str, Any]
+    ) -> ConfigFlowResult:
+        """Credentials stopped working (ConfigEntryAuthFailed): ask again."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the access key and password, check them, update the entry.
+
+        The serial number stays: it is the entry's unique ID.
+        """
+        entry = self._get_reauth_entry()
+        serial = entry.data[CONF_SERIAL_NUMBER]
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                await _validate(
+                    self.hass,
+                    serial,
+                    user_input[CONF_ACCESS_KEY],
+                    user_input[CONF_PASSWORD],
+                )
+            except NefitAuthError:
+                errors["base"] = "invalid_auth"
+            except NefitError:
+                errors["base"] = "cannot_connect"
+            else:
+                return self.async_update_reload_and_abort(
+                    entry,
+                    data_updates={
+                        CONF_ACCESS_KEY: user_input[CONF_ACCESS_KEY],
+                        CONF_PASSWORD: user_input[CONF_PASSWORD],
+                    },
+                )
+
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_ACCESS_KEY, default=entry.data.get(CONF_ACCESS_KEY, "")
+                ): str,
+                vol.Required(CONF_PASSWORD): str,
+            }
+        )
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"serial": serial},
+        )
 
     @staticmethod
     @callback
