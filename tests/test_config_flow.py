@@ -5,6 +5,7 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, patch
 
 import pytest
+import voluptuous as vol
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import config_validation as cv
@@ -44,12 +45,31 @@ def entry(hass: HomeAssistant) -> MockConfigEntry:
     return entry
 
 
+def _assert_secrets_masked(result) -> None:
+    """Access key and password are password fields, never plain text."""
+    fields = {str(key): value for key, value in result["data_schema"].schema.items()}
+    for name in (CONF_ACCESS_KEY, CONF_PASSWORD):
+        assert fields[name].config["type"] == "password", name
+    for key in result["data_schema"].schema:
+        if str(key) in (CONF_ACCESS_KEY, CONF_PASSWORD):
+            assert key.default is vol.UNDEFINED  # no secret pre-filled
+
+
+async def test_user_step_masks_secrets(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "user"}
+    )
+    serialize_schema(result["data_schema"], custom_serializer=cv.custom_serializer)
+    _assert_secrets_masked(result)
+
+
 async def _start_reauth(hass: HomeAssistant, entry: MockConfigEntry):
     result = await entry.start_reauth_flow(hass)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "reauth_confirm"
     assert result["description_placeholders"]["serial"] == "123456789"
     serialize_schema(result["data_schema"], custom_serializer=cv.custom_serializer)
+    _assert_secrets_masked(result)
     return result
 
 

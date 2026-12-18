@@ -85,12 +85,15 @@ class NefitXMPP(slixmpp.ClientXMPP):
         self.enable_direct_tls = False
         self.enable_starttls = True
 
-        # The Bosch backend presents a certificate that does not validate
-        # against the public trust store. Every working Nefit client
-        # disables verification here; the message bodies are AES-encrypted
-        # independently of TLS, so confidentiality does not rely on it.
-        self.ssl_context.check_hostname = False
-        self.ssl_context.verify_mode = ssl.CERT_NONE
+        # Verify the server: the SCRAM login runs over this connection, and
+        # body encryption doesn't prove who we talk to. The Bosch backend's
+        # certificate chains to a public CA (DigiCert QV TLS ICA G1 /
+        # QuoVadis Root CA 2 G3, checked 2026-12-18) and matches the host
+        # name, so the default trust store suffices; no pinning (a pin would
+        # break on every certificate renewal). slixmpp's context is already
+        # verifying; set it explicitly so it can't be switched off unnoticed.
+        self.ssl_context.check_hostname = True
+        self.ssl_context.verify_mode = ssl.CERT_REQUIRED
 
         self.add_event_handler("session_start", self._on_session_start)
         self.add_event_handler("message", self._on_message)
