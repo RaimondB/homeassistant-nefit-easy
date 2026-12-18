@@ -7,11 +7,11 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, callback
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.start import async_at_started
 
-from .api import NefitError, async_create_client
+from .api import NefitAuthError, NefitError, async_create_client
 from .const import (
     CONF_ACCESS_KEY,
     CONF_IMPORT_GAS_HISTORY,
@@ -54,6 +54,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # A failed setup is never unloaded, so this is the only chance to
         # stop the client; left running it keeps reconnecting on its own.
         await client.disconnect()
+        # Rejected credentials start the reauth flow; anything else (no
+        # network, cloud down) is retried.
+        if isinstance(err, NefitAuthError):
+            raise ConfigEntryAuthFailed(str(err)) from err
         if isinstance(err, NefitError):
             raise ConfigEntryNotReady(str(err)) from err
         raise

@@ -13,6 +13,11 @@ from homeassistant.config_entries import (
     OptionsFlow,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .api import NefitAuthError, NefitError, async_create_client
 from .const import (
@@ -39,6 +44,10 @@ async def _validate(
         await client.get(URI_FIRMWARE)
     finally:
         await client.disconnect()
+
+
+# Access key and password are secrets: masked in the dialog.
+_SECRET = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
 class NefitConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -72,9 +81,9 @@ class NefitConfigFlow(ConfigFlow, domain=DOMAIN):
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_SERIAL_NUMBER): str,
-                vol.Required(CONF_ACCESS_KEY): str,
-                vol.Required(CONF_PASSWORD): str,
+                vol.Required(CONF_SERIAL_NUMBER): TextSelector(),
+                vol.Required(CONF_ACCESS_KEY): _SECRET,
+                vol.Required(CONF_PASSWORD): _SECRET,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
@@ -116,12 +125,11 @@ class NefitConfigFlow(ConfigFlow, domain=DOMAIN):
                     },
                 )
 
+        # No pre-filled access key: secrets don't go back to the browser.
         schema = vol.Schema(
             {
-                vol.Required(
-                    CONF_ACCESS_KEY, default=entry.data.get(CONF_ACCESS_KEY, "")
-                ): str,
-                vol.Required(CONF_PASSWORD): str,
+                vol.Required(CONF_ACCESS_KEY): _SECRET,
+                vol.Required(CONF_PASSWORD): _SECRET,
             }
         )
         return self.async_show_form(

@@ -20,7 +20,7 @@ from slixmpp.xmlstream.xmlstream import NotConnectedError
 
 from custom_components.nefit_easy.api import async_create_client
 from custom_components.nefit_easy.api.client import ReconnectGate
-from custom_components.nefit_easy.api.errors import NefitConnectionError
+from custom_components.nefit_easy.api.errors import NefitAuthError, NefitConnectionError
 from custom_components.nefit_easy.const import DOMAIN
 
 ENTRY_DATA = {
@@ -219,3 +219,21 @@ async def test_a_requested_disconnect_is_not_a_lost_connection(xmpp, caplog) -> 
     xmpp._ready.set()
     await xmpp.async_disconnect()
     assert "Lost the XMPP connection" not in caplog.text
+
+
+async def test_rejected_credentials_at_setup_start_reauth(hass, mock_client) -> None:
+    """A login the cloud refuses goes to reauth, not to an endless retry."""
+    entry = MockConfigEntry(domain=DOMAIN, data=ENTRY_DATA)
+    entry.add_to_hass(hass)
+    mock_client.disconnect = AsyncMock()
+    mock_client.connect.side_effect = NefitAuthError("not authorized")
+    with patch(
+        "custom_components.nefit_easy.async_create_client",
+        AsyncMock(return_value=mock_client),
+    ):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert [f["context"]["source"] for f in flows] == ["reauth"]
+    mock_client.disconnect.assert_awaited()
