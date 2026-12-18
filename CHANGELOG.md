@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.3](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.2...homeassistant-nefit-easy-v1.2.3) (2026-12-18)
+
+
+### Bug Fixes
+
+* verify the Bosch TLS certificate, mask secrets, reauth on login refusal ([b4539d2](https://github.com/RaimondB/homeassistant-nefit-easy/commit/b4539d24a74d7e306d63e97dffd88f0b0af2ba96))
+* verify the Bosch TLS certificate, mask secrets, reauth on login refusal ([a9aeb1b](https://github.com/RaimondB/homeassistant-nefit-easy/commit/a9aeb1bd4c1534b51434e2c83e957c6d374b243c))
+
 ## [1.2.2](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.1...homeassistant-nefit-easy-v1.2.2) (2026-12-14)
 
 
