@@ -37,7 +37,11 @@ jobs:
             # pinned in requirements_test.txt (also the scripts/ci default).
             3.13) pip install -r requirements_test.txt ;;
             # Latest HA and latest slixmpp.
-            *)    pip install pytest-homeassistant-custom-component slixmpp ruff ;;
+            # habluetooth 10 removed util.recover_adapter, which phacc 0.13.375's
+            # autouse bluetooth fixture still patches: every test errors (2026-12-22).
+            # HA pins its own habluetooth (7.x), so the cap only affects CI. Drop it
+            # once a phacc release works with habluetooth 10.
+            *)    pip install pytest-homeassistant-custom-component slixmpp ruff "habluetooth<10" ;;
           esac
       - run: ruff check .
       - run: ruff format --check .
