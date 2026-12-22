@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.4](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.3...homeassistant-nefit-easy-v1.2.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* boiler problem false positive on EMS2 boilers (Nefit TrendLine) ([4c04555](https://github.com/RaimondB/homeassistant-nefit-easy/commit/4c04555df8c3cc3f81fd72890e4d9eb214214815))
+* boiler problem false positive on EMS2 boilers (Nefit TrendLine) ([328bcee](https://github.com/RaimondB/homeassistant-nefit-easy/commit/328bcee4064ed132ef64e1870de0695ef39bc3c5)), refs [#62](https://github.com/RaimondB/homeassistant-nefit-easy/issues/62)
+
 ## [1.2.3](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.2...homeassistant-nefit-easy-v1.2.3) (2026-12-18)
 
 
