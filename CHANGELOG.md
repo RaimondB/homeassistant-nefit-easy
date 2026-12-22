@@ -2,69 +2,85 @@
 
 ## [1.2.4](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.3...homeassistant-nefit-easy-v1.2.4) (2026-12-22)
 
+### Fixed
 
-### Bug Fixes
+- The **Boiler problem** sensor no longer reports a problem while EMS2 boilers, such as the Nefit TrendLine, are on standby or running normally. These boilers report their operating state in the cause code (for example `0H` + `203` = standby), which was taken for a fault. The display code now decides; a cause code still flags a fault when the display code is unknown. Reported in #62 by Jeroenbs.
 
-* boiler problem false positive on EMS2 boilers (Nefit TrendLine) ([4c04555](https://github.com/RaimondB/homeassistant-nefit-easy/commit/4c04555df8c3cc3f81fd72890e4d9eb214214815))
-* boiler problem false positive on EMS2 boilers (Nefit TrendLine) ([328bcee](https://github.com/RaimondB/homeassistant-nefit-easy/commit/328bcee4064ed132ef64e1870de0695ef39bc3c5)), refs [#62](https://github.com/RaimondB/homeassistant-nefit-easy/issues/62)
+### Upgrade notes
+
+No action needed: update through HACS or the Marketplace and restart Home Assistant.
 
 ## [1.2.3](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.2...homeassistant-nefit-easy-v1.2.3) (2026-12-18)
 
+### Security and fixes
 
-### Bug Fixes
+- The TLS certificate of the Nefit/Bosch cloud server is now verified. Before, any certificate was accepted, although the login runs over this connection.
+- Access key and password are masked in the setup and re-authenticate forms. The re-authenticate form no longer pre-fills the stored access key.
+- If the cloud refuses the login while Home Assistant starts, you now get the re-authenticate prompt instead of endless retries.
 
-* verify the Bosch TLS certificate, mask secrets, reauth on login refusal ([b4539d2](https://github.com/RaimondB/homeassistant-nefit-easy/commit/b4539d24a74d7e306d63e97dffd88f0b0af2ba96))
-* verify the Bosch TLS certificate, mask secrets, reauth on login refusal ([a9aeb1b](https://github.com/RaimondB/homeassistant-nefit-easy/commit/a9aeb1bd4c1534b51434e2c83e957c6d374b243c))
+### Upgrade notes
+
+No action needed: update through HACS or the Marketplace and restart Home Assistant. If the integration can't connect afterwards and the log shows a certificate or SSL error, please open an issue.
 
 ## [1.2.2](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.1...homeassistant-nefit-easy-v1.2.2) (2026-12-14)
 
+### New
 
-### Bug Fixes
+- **Re-authentication**: when the Nefit cloud no longer accepts your credentials (for example after a password change in the app), Home Assistant asks for the access key and new password. Before, the only fix was to delete and re-add the integration. Devices, entities and history are kept.
 
-* add the reauth flow that ConfigEntryAuthFailed starts ([46990ca](https://github.com/RaimondB/homeassistant-nefit-easy/commit/46990ca1f393baf375d286ef7c018b3c6b75079e))
-* add the reauth flow that ConfigEntryAuthFailed starts ([a565415](https://github.com/RaimondB/homeassistant-nefit-easy/commit/a5654151b7fe904846199599598dae78d289d9cb))
+### Upgrade notes
+
+No action needed: update through HACS or the Marketplace and restart Home Assistant.
 
 ## [1.2.1](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.0...homeassistant-nefit-easy-v1.2.1) (2026-12-05)
 
+### Changed
 
-### Bug Fixes
+- Releases now include `nefit_easy.zip`, which HACS and the Marketplace install. Nothing changes in the integration itself.
 
-* ship each release as a nefit_easy.zip asset to count installs ([91fc275](https://github.com/RaimondB/homeassistant-nefit-easy/commit/91fc2756bec305c433aa0274ace6e46dc8e631d5))
-* ship each release as a nefit_easy.zip asset to count installs ([f70267d](https://github.com/RaimondB/homeassistant-nefit-easy/commit/f70267d77c9103c2b501171a6f7f36613ef1e66d))
+### Upgrade notes
+
+No action needed: update through HACS or the Marketplace and restart Home Assistant.
 
 ## [1.2.0](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.1.0...homeassistant-nefit-easy-v1.2.0) (2026-12-05)
 
+### Changed
 
-### Features
+- The manifest declares its Marketplace category (Climate: thermostats and heating) and connectivity (cloud), so the Marketplace can filter on them. Nothing changes in the integration itself.
 
-* add Marketplace categories and connectivity to the manifest ([ae50eb3](https://github.com/RaimondB/homeassistant-nefit-easy/commit/ae50eb30ffdff980ac71c9576f2c51eb22c78bee))
+### Upgrade notes
+
+No action needed: update through HACS or the Marketplace and restart Home Assistant.
 
 ## [1.1.0](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.0.1...homeassistant-nefit-easy-v1.1.0) (2026-12-05)
 
+### New
 
-### Features
+- The integration ships its own icon and logo (including a dark-theme logo). Home Assistant 2026.3 and newer show them on the integration card, and so does the Marketplace.
 
-* ship brand images in the integration for HA and the Marketplace ([a6d5d64](https://github.com/RaimondB/homeassistant-nefit-easy/commit/a6d5d64c3310ea8440918fc76498c4c36267a788))
-* ship brand images in the integration for HA and the Marketplace ([cb01560](https://github.com/RaimondB/homeassistant-nefit-easy/commit/cb015600be5c15263f8c3893e69b15eab685759d))
+### Upgrade notes
+
+No action needed: update through HACS or the Marketplace and restart Home Assistant.
 
 ## [1.0.1](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.0.0...homeassistant-nefit-easy-v1.0.1) (2026-12-05)
 
+### Fixed
 
-### Bug Fixes
+- The thermostat (climate entity) uses the temperature API of Home Assistant 2026.12. This removes the three deprecation warnings 2026.12 logs at startup, which said the old API stops working in 2027.11. It keeps working on older supported versions.
 
-* **climate:** use the native temperature API of HA 2026.12 ([491847f](https://github.com/RaimondB/homeassistant-nefit-easy/commit/491847f9fd135d2a45c28f17dba933431844ab53))
-* **climate:** use the native temperature API of HA 2026.12 ([64ea037](https://github.com/RaimondB/homeassistant-nefit-easy/commit/64ea037f02cbc4a822e3775f3b01e9503e21fa4c))
+### Upgrade notes
+
+No action needed: update through HACS or the Marketplace and restart Home Assistant.
 
 ## [1.0.0](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v0.3.1...homeassistant-nefit-easy-v1.0.0) (2026-12-03)
 
+### Breaking change
 
-### ⚠ BREAKING CHANGES
+- Requires **Home Assistant 2025.12.0 or newer**. The integration supports the Home Assistant releases from about the last 12 months.
 
-* Requires Home Assistant 2025.12.0 or later.
+### Upgrade notes
 
-### Bug Fixes
-
-* require Home Assistant 2025.12.0 or later ([3092940](https://github.com/RaimondB/homeassistant-nefit-easy/commit/3092940d73001ea5552dba5cdda8fbcb67b81ae7))
+**Action needed** if you run Home Assistant older than 2025.12.0: update Home Assistant first. HACS and the Marketplace don't offer this version on older releases.
 
 ## [0.3.1](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v0.3.0...homeassistant-nefit-easy-v0.3.1) (2026-11-08)
 

@@ -73,6 +73,26 @@ Breaking changes include removing or renaming entities or their unique
 IDs, config-entry changes that need user action, and **raising the minimum
 Home Assistant version** (section 3).
 
+### Release notes
+
+The changelog and the GitHub release text are what users read in the HACS /
+Marketplace update dialog, so they're written for users, not developers.
+
+- Every PR that releases (`fix:`, `feat:`, breaking) carries a
+  `BEGIN_COMMIT_OVERRIDE` ... `END_COMMIT_OVERRIDE` block in its description
+  (the PR template has one). release-please uses its lines instead of the
+  commit messages: one line per entry, starting with the type, saying what
+  changes for users and ending with **"No action needed."** or **"Action
+  needed: ..."**. The block can still be edited after merging, until the
+  release PR merges.
+- The override also replaces the merge commit's copy of the PR title, which
+  otherwise lists every change twice (merge commits are kept so release-please
+  sees each commit; GitHub doesn't allow a blank merge-commit body together
+  with the "Merge pull request" title).
+- Already published? Edit the release text with
+  `gh release edit <tag> --notes-file <file>` and the matching section in
+  `CHANGELOG.md`; keep the `## [x.y.z](compare link) (date)` heading.
+
 ## 3. Platform support policy
 
 Home Assistant has no LTS: it only supports its latest release. This

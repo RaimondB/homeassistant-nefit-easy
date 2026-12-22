@@ -179,6 +179,19 @@ serializes the schema — even a multi-HA-version matrix won't catch it).
   workflow — official `actions/*` any-semver + pip patch/minor; third-party
   actions and pip majors stay manual.
 
+### Release notes are for users
+
+Users read the changelog / GitHub release text in the HACS / Marketplace
+update dialog. Every releasing PR gets a `BEGIN_COMMIT_OVERRIDE` block in its
+description (PR template): one line per entry, starting with `fix:` / `feat:`
+/ `feat!:`, saying what changes for users, ending with "No action needed." or
+"Action needed: ...". It also prevents the duplicate entries the merge
+commit's copy of the PR title causes (repo setting MERGE_MESSAGE + PR_TITLE;
+GitHub refuses MERGE_MESSAGE + BLANK). Fixing a published release:
+`gh release edit <tag> --notes-file f` plus the CHANGELOG.md section, keeping
+the `## [x.y.z](compare) (date)` heading. All releases since 2026-12-01 were
+rewritten this way (2026-12-22).
+
 ### The release PR's checks (no empty commit, no manual approval)
 
 release-please pushes the release PR as `github-actions[bot]`. GitHub does
