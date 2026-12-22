@@ -50,5 +50,8 @@ def test_boiler_problem(display_code, expected) -> None:
 def test_boiler_problem_uses_cause_code() -> None:
     fn = _BY_KEY["boiler_problem"].is_on_fn
     assert fn({"displayCode": "0H", "causeCode": 0}) is False
-    assert fn({"displayCode": "0H", "causeCode": 204}) is True
+    # Nefit TrendLine (EMS2) standby: state in the cause code, not a fault
+    # (issue #62).
+    assert fn({"displayCode": "0H", "causeCode": 203}) is False
+    assert fn({"displayCode": "2E", "causeCode": 207}) is True
     assert fn({"displayCode": "ZZ", "causeCode": 7}) is True
