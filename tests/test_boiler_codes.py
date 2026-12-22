@@ -33,13 +33,20 @@ def test_describe_and_is_fault(code, msg, fault) -> None:
     [
         ("0H", 0, False),  # normal standby, no cause
         ("0H", "0", False),
-        ("0H", 204, True),  # any non-zero cause -> fault
+        # EMS2 boilers (Nefit TrendLine) report their state in the cause
+        # code: a known operating display code is not a fault (issue #62).
+        ("0H", 203, False),  # TrendLine standby
+        ("0H", "203", False),
+        ("-H", 200, False),  # central heating active
+        ("=H", 201, False),  # hot water active
+        ("0H", 208, False),
         ("ZZ", 12, True),  # unknown code + cause -> fault
         ("ZZ", 0, False),  # unknown code, explicit no cause -> ok
         ("ZZ", None, None),  # unknown code, no info -> unknown
         ("2E", 0, True),  # known fault stays fault even if cause 0
         ("0Y", 0, False),  # waiting state with no cause is not a problem
-        ("0Y", 211, True),  # ...but any cause code still is
+        ("0Y", 211, False),  # operating state, whatever the cause
+        ("2E", 207, True),  # known fault code with a cause: fault
     ],
 )
 def test_is_fault_with_cause(dc, cc, expected) -> None:
