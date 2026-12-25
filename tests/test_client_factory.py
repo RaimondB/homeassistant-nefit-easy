@@ -13,7 +13,7 @@ from custom_components.nefit_easy.api import NefitClient, async_create_client
 
 async def test_async_create_client_runs_off_loop(hass) -> None:
     """Building via the factory must not trigger blocking-call detection."""
-    client = await async_create_client(hass, "757921601", "abcd1234", "secret")
+    client = await async_create_client(hass, "987654321", "abcd1234", "secret")
     assert isinstance(client, NefitClient)
     await client.disconnect()
 
@@ -27,6 +27,6 @@ async def test_client_bound_to_running_loop(hass) -> None:
     """
     import asyncio
 
-    client = await async_create_client(hass, "757921601", "abcd1234", "secret")
+    client = await async_create_client(hass, "987654321", "abcd1234", "secret")
     assert client._xmpp.loop is asyncio.get_running_loop()
     await client.disconnect()

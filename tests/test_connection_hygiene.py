@@ -16,15 +16,22 @@ import pytest
 from homeassistant.config_entries import ConfigEntryState
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from slixmpp.exceptions import IqError, IqTimeout
+from slixmpp.features.feature_mechanisms.stanza import Failure
 from slixmpp.xmlstream.xmlstream import NotConnectedError
 
 from custom_components.nefit_easy.api import async_create_client
 from custom_components.nefit_easy.api.client import ReconnectGate
-from custom_components.nefit_easy.api.errors import NefitAuthError, NefitConnectionError
+from custom_components.nefit_easy.api.crypto import NefitCrypto
+from custom_components.nefit_easy.api.errors import (
+    NefitAccessKeyError,
+    NefitAuthError,
+    NefitConnectionError,
+    NefitPasswordError,
+)
 from custom_components.nefit_easy.const import DOMAIN
 
 ENTRY_DATA = {
-    "serial_number": "757921601",
+    "serial_number": "987654321",
     "access_key": "abcd1234",
     "password": "secret",
 }
@@ -32,7 +39,7 @@ ENTRY_DATA = {
 
 @pytest.fixture
 async def xmpp(hass):
-    client = await async_create_client(hass, "757921601", "abcd1234", "secret")
+    client = await async_create_client(hass, "987654321", "abcd1234", "secret")
     yield client._xmpp
     await client.disconnect()
 
@@ -116,12 +123,12 @@ def test_gate_blocks_until_due_with_slack() -> None:
 
 async def test_backoff_survives_a_reload(hass) -> None:
     """A new client for the same boiler (entry reload) inherits the wait."""
-    first = await async_create_client(hass, "757921601", "a", "b")
+    first = await async_create_client(hass, "987654321", "a", "b")
     first._xmpp.async_connect = AsyncMock(side_effect=NefitConnectionError("x"))
     with pytest.raises(NefitConnectionError):
         await first.connect()
 
-    second = await async_create_client(hass, "757921601", "a", "b")
+    second = await async_create_client(hass, "987654321", "a", "b")
     second._xmpp.async_connect = AsyncMock()
     with pytest.raises(NefitConnectionError, match="Waiting"):
         await second.connect()
@@ -206,7 +213,7 @@ async def test_no_ping_without_a_session(xmpp) -> None:
 
 
 async def test_failed_first_connect_reports_backend_unreachable(hass) -> None:
-    client = await async_create_client(hass, "757921601", "a", "b")
+    client = await async_create_client(hass, "987654321", "a", "b")
     client._xmpp.async_connect = AsyncMock(side_effect=NefitConnectionError("x"))
     with pytest.raises(NefitConnectionError):
         await client.connect()
@@ -237,3 +244,23 @@ async def test_rejected_credentials_at_setup_start_reauth(hass, mock_client) -> 
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert [f["context"]["source"] for f in flows] == ["reauth"]
     mock_client.disconnect.assert_awaited()
+
+
+@pytest.mark.parametrize("condition", ["not-authorized", "temporary-auth-failure"])
+async def test_refused_login_names_the_access_key(xmpp, condition) -> None:
+    failure = Failure()
+    failure["condition"] = condition
+    xmpp._on_failed_auth(failure)
+    assert isinstance(xmpp._error, NefitAccessKeyError)
+    assert condition in str(xmpp._error)
+
+
+async def test_unreadable_reply_names_the_password(hass) -> None:
+    client = await async_create_client(hass, "987654321", "abcd1234", "new")
+    old = NefitCrypto("abcd1234", "old").encrypt('{"value":"1.2.3"}')
+    client._request = AsyncMock(
+        return_value=f"HTTP/1.0 200 OK\nContent-Type: application/json\n\n{old}"
+    )
+    with pytest.raises(NefitPasswordError, match="Password rejected"):
+        await client.get("/gateway/versionFirmware")
+    await client.disconnect()

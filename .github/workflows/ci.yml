@@ -9,6 +9,10 @@ on:
   pull_request:
     branches:
       - main
+  schedule:
+    # Weekly: re-run on the *latest* phacc and slixmpp so a new release that
+    # breaks the integration is caught proactively, not by a user.
+    - cron: "0 5 * * 1"
 
 jobs:
   test:

@@ -11,7 +11,7 @@ from custom_components.nefit_easy.api import async_create_client
 
 
 async def test_send_body_matches_reference(hass) -> None:
-    client = await async_create_client(hass, "757921601", "abcd1234", "secret")
+    client = await async_create_client(hass, "987654321", "abcd1234", "secret")
     xmpp = client._xmpp
 
     sent: list[str] = []
@@ -22,8 +22,8 @@ async def test_send_body_matches_reference(hass) -> None:
 
     (stanza,) = sent
     assert stanza == (
-        '<message from="rrccontact_757921601@wa2-mz36-qrmzh6.bosch.de" '
-        'to="rrcgateway_757921601@wa2-mz36-qrmzh6.bosch.de">'
+        '<message from="rrccontact_987654321@wa2-mz36-qrmzh6.bosch.de" '
+        'to="rrcgateway_987654321@wa2-mz36-qrmzh6.bosch.de">'
         "<body>PUT /x HTTP/1.1&#13;\nUser-Agent: NefitEasy&#13;\n&#13;\n"
         "</body></message>"
     )

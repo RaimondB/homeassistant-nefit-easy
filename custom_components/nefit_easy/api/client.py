@@ -25,7 +25,12 @@ from ..const import (
     URI_GASUSAGE_POINTER,
 )
 from .crypto import NefitCrypto
-from .errors import NefitAuthError, NefitConnectionError, NefitTimeoutError
+from .errors import (
+    NefitAuthError,
+    NefitConnectionError,
+    NefitPasswordError,
+    NefitTimeoutError,
+)
 from .xmpp import NefitXMPP
 
 if TYPE_CHECKING:
@@ -89,6 +94,15 @@ class ReconnectGate:
 
 
 _GATES: dict[str, ReconnectGate] = {}
+
+
+def reset_backoff(serial_number: str) -> None:
+    """Allow the next connection attempt to this boiler right away.
+
+    For a check a person starts by hand: the pause after earlier failures
+    protects the backend from automatic retries, not from the user.
+    """
+    _GATES.pop(serial_number, None)
 
 
 async def async_create_client(
@@ -297,7 +311,10 @@ class NefitClient:
                 return json.loads(self._crypto.decrypt(body))
             except json.JSONDecodeError as err:
                 # Non-JSON after decrypt strongly implies bad credentials.
-                raise NefitAuthError("Decrypt failed; check credentials") from err
+                raise NefitPasswordError(
+                    "Password rejected: the thermostat's reply can't be decrypted "
+                    "with it (the access key was accepted)"
+                ) from err
         return body
 
     async def put(self, uri: str, data: Any) -> dict[str, str]:

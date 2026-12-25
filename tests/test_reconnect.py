@@ -44,7 +44,7 @@ def _fake_clock(client) -> _Clock:
 @pytest.fixture
 async def nefit(hass):
     """A real NefitClient whose transport is faked at the socket boundary."""
-    client = await async_create_client(hass, "757921601", "abcd1234", "secret")
+    client = await async_create_client(hass, "987654321", "abcd1234", "secret")
     xmpp = client._xmpp
     loop = asyncio.get_running_loop()
 

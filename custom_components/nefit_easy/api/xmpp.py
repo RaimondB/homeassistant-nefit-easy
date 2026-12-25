@@ -28,7 +28,7 @@ from ..const import (
     RRC_CONTACT_PREFIX,
     RRC_GATEWAY_PREFIX,
 )
-from .errors import NefitAuthError, NefitConnectionError
+from .errors import NefitAccessKeyError, NefitConnectionError
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -73,7 +73,7 @@ class NefitXMPP(slixmpp.ClientXMPP):
         self._session_live = False
 
         # Bosch only offers SCRAM-SHA-1; never fall back to PLAIN.
-        self["feature_mechanisms"].unencrypted_plain = False
+        self.plugin["feature_mechanisms"].unencrypted_plain = False
 
         # The Bosch backend speaks plaintext XMPP then upgrades via
         # STARTTLS on port 5222. slixmpp 1.15 tries *direct* TLS first by
@@ -228,10 +228,16 @@ class NefitXMPP(slixmpp.ClientXMPP):
             self._ping_task = asyncio.create_task(self._ping_loop())
         self._ready.set()
 
-    def _on_failed_auth(self, _event: object) -> None:
-        _LOGGER.warning("Nefit authentication rejected by the backend")
-        self._error = NefitAuthError(
-            "Authentication failed — check serial number, access key and password"
+    def _on_failed_auth(self, event: object) -> None:
+        # The SASL condition (e.g. not-authorized) tells a wrong access key
+        # from a backend that can't check it right now.
+        try:
+            condition = event["condition"]  # type: ignore[index]
+        except (KeyError, TypeError):
+            condition = "unknown"
+        _LOGGER.warning("Nefit login refused by the backend (%s)", condition)
+        self._error = NefitAccessKeyError(
+            f"Access key rejected: the Nefit backend refused the login ({condition})"
         )
         self._ready.set()
 
