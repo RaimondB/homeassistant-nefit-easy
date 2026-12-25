@@ -20,6 +20,8 @@
       }
     },
     "error": {
+      "invalid_access_key": "The Nefit cloud refused the login. Check the serial number and access key; the password isn't used for this.",
+      "invalid_password": "The access key works, but the thermostat's reply can't be read with this password. Enter the password you use in the Nefit/Bosch Easy app. Check what you typed with the eye icon: a password manager may have filled in the old one.",
       "invalid_auth": "Invalid serial number, access key or password.",
       "cannot_connect": "Could not connect to the Nefit cloud."
     },

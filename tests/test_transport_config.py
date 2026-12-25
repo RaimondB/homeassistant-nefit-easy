@@ -13,7 +13,7 @@ from custom_components.nefit_easy.api import async_create_client
 
 
 async def test_starttls_only(hass) -> None:
-    client = await async_create_client(hass, "757921601", "abcd1234", "secret")
+    client = await async_create_client(hass, "987654321", "abcd1234", "secret")
     assert client._xmpp.enable_direct_tls is False
     assert client._xmpp.enable_starttls is True
     await client.disconnect()
@@ -25,7 +25,7 @@ async def test_tls_verifies_the_server(hass) -> None:
     The Bosch certificate chains to a public CA and matches the host name;
     verification must never be switched off (HACS review, hacs/default#15718).
     """
-    client = await async_create_client(hass, "757921601", "abcd1234", "secret")
+    client = await async_create_client(hass, "987654321", "abcd1234", "secret")
     context = client._xmpp.ssl_context
     assert context.verify_mode is ssl.CERT_REQUIRED
     assert context.check_hostname is True

@@ -1,8 +1,8 @@
 """Binary sensor platform for Nefit/Bosch Easy.
 
-All from raw ``uiStatus`` codes (each "on"/"off"): HMD (holiday),
-ESI (powersave), BBE/BLE/BMR (boiler block/lock/maintenance),
-DHW (hot water active).
+From raw ``uiStatus`` codes: HMD (holiday) and ESI (powersave), each
+"on"/"off", and BAI (what the boiler is doing now; HW = hot water).
+``DHW`` is the hot-water supply *setting*, not activity: see switch.py.
 """
 
 from __future__ import annotations
@@ -53,6 +53,12 @@ def _flag(code: str) -> Callable[[dict[str, Any]], bool | None]:
     return _fn
 
 
+def _heating_water(data: dict[str, Any]) -> bool | None:
+    """Whether the boiler is heating water now (BAI: No / CH / HW)."""
+    indicator = data.get("uiStatus", {}).get("BAI")
+    return {"HW": True, "CH": False, "No": False}.get(indicator)
+
+
 BINARY_SENSORS: tuple[NefitBinaryDescription, ...] = (
     NefitBinaryDescription(
         key="holiday_mode",
@@ -69,7 +75,7 @@ BINARY_SENSORS: tuple[NefitBinaryDescription, ...] = (
         key="hot_water_active",
         translation_key="hot_water_active",
         device_class=BinarySensorDeviceClass.RUNNING,
-        is_on_fn=_flag("DHW"),
+        is_on_fn=_heating_water,
     ),
     NefitBinaryDescription(
         key="boiler_problem",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Mapping
 from typing import Any
 
@@ -10,7 +11,7 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
-    OptionsFlow,
+    OptionsFlowWithReload,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.selector import (
@@ -19,7 +20,14 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
-from .api import NefitAuthError, NefitError, async_create_client
+from .api import (
+    NefitAccessKeyError,
+    NefitAuthError,
+    NefitError,
+    NefitPasswordError,
+    async_create_client,
+    reset_backoff,
+)
 from .const import (
     CONF_ACCESS_KEY,
     CONF_IMPORT_GAS_HISTORY,
@@ -33,17 +41,45 @@ from .const import (
     URI_FIRMWARE,
 )
 
+_LOGGER = logging.getLogger(__name__)
+
 
 async def _validate(
     hass: HomeAssistant, serial: str, access_key: str, password: str
 ) -> None:
     """Connect and do one firmware GET to prove the credentials work."""
+    reset_backoff(serial)
     client = await async_create_client(hass, serial, access_key, password)
     try:
         await client.connect()
         await client.get(URI_FIRMWARE)
     finally:
         await client.disconnect()
+
+
+async def _check(
+    hass: HomeAssistant, serial: str, user_input: dict[str, Any]
+) -> dict[str, str]:
+    """Check the credentials; return the form errors, empty when they work.
+
+    The login uses only the serial number and access key, the password only
+    decrypts the thermostat's replies, so we can tell which one is wrong.
+    """
+    try:
+        await _validate(
+            hass, serial, user_input[CONF_ACCESS_KEY], user_input[CONF_PASSWORD]
+        )
+    except NefitError as err:
+        # The error texts never contain the credentials.
+        _LOGGER.warning("Checking the Nefit credentials failed: %s", err)
+        if isinstance(err, NefitAccessKeyError):
+            return {"base": "invalid_access_key"}
+        if isinstance(err, NefitPasswordError):
+            return {"base": "invalid_password"}
+        if isinstance(err, NefitAuthError):
+            return {"base": "invalid_auth"}
+        return {"base": "cannot_connect"}
+    return {}
 
 
 # Access key and password are secrets: masked in the dialog.
@@ -63,18 +99,8 @@ class NefitConfigFlow(ConfigFlow, domain=DOMAIN):
             serial = user_input[CONF_SERIAL_NUMBER]
             await self.async_set_unique_id(serial)
             self._abort_if_unique_id_configured()
-            try:
-                await _validate(
-                    self.hass,
-                    serial,
-                    user_input[CONF_ACCESS_KEY],
-                    user_input[CONF_PASSWORD],
-                )
-            except NefitAuthError:
-                errors["base"] = "invalid_auth"
-            except NefitError:
-                errors["base"] = "cannot_connect"
-            else:
+            errors = await _check(self.hass, serial, user_input)
+            if not errors:
                 return self.async_create_entry(
                     title=f"Nefit Easy {serial}", data=user_input
                 )
@@ -105,18 +131,8 @@ class NefitConfigFlow(ConfigFlow, domain=DOMAIN):
         serial = entry.data[CONF_SERIAL_NUMBER]
         errors: dict[str, str] = {}
         if user_input is not None:
-            try:
-                await _validate(
-                    self.hass,
-                    serial,
-                    user_input[CONF_ACCESS_KEY],
-                    user_input[CONF_PASSWORD],
-                )
-            except NefitAuthError:
-                errors["base"] = "invalid_auth"
-            except NefitError:
-                errors["base"] = "cannot_connect"
-            else:
+            errors = await _check(self.hass, serial, user_input)
+            if not errors:
                 return self.async_update_reload_and_abort(
                     entry,
                     data_updates={
@@ -145,8 +161,12 @@ class NefitConfigFlow(ConfigFlow, domain=DOMAIN):
         return NefitOptionsFlow(entry)
 
 
-class NefitOptionsFlow(OptionsFlow):
-    """Scan-interval option with a hard 60s floor."""
+class NefitOptionsFlow(OptionsFlowWithReload):
+    """Scan-interval option with a hard 60s floor.
+
+    Reloads the entry itself: an update listener would also fire on the
+    reauth flow's credential update and reload the entry twice.
+    """
 
     def __init__(self, entry: ConfigEntry) -> None:
         self._entry = entry
