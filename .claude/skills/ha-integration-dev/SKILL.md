@@ -165,9 +165,9 @@ serializes the schema — even a multi-HA-version matrix won't catch it).
 - **Releases: release-please, NOT npm semantic-release** (npm-specific).
   `googleapis/release-please-action@v5`, `release-type: simple`, and
   `extra-files` to bump `custom_components/<domain>/manifest.json` `$.version`
-  and `pyproject.toml`. Conventional commits drive it; merge PRs with a
-  **merge commit** (not squash). Note: the merge commit repeats the PR title,
-  so a `fix:`/`feat:` PR title shows up twice in the changelog.
+  and `pyproject.toml`. Conventional commits drive it; **squash** PRs
+  (merge commits are switched off since 2026-12-25): a merge commit counts as
+  a second commit of the PR, so every changelog line came out twice.
 - **release-please needs the repo to allow Actions to create PRs.** The
   workflow `permissions: {contents: write, pull-requests: write}` is necessary
   but NOT sufficient: the repo-level setting "Allow GitHub Actions to create
@@ -185,9 +185,9 @@ Users read the changelog / GitHub release text in the HACS / Marketplace
 update dialog. Every releasing PR gets a `BEGIN_COMMIT_OVERRIDE` block in its
 description (PR template): one line per entry, starting with `fix:` / `feat:`
 / `feat!:`, saying what changes for users, ending with "No action needed." or
-"Action needed: ...". It also prevents the duplicate entries the merge
-commit's copy of the PR title causes (repo setting MERGE_MESSAGE + PR_TITLE;
-GitHub refuses MERGE_MESSAGE + BLANK). Fixing a published release:
+"Action needed: ...". The block does not prevent duplicate entries: it is
+applied to every commit of the PR, merge commit included (nefit 1.2.5). Squash
+merging does; check the release text after publishing. Fixing a published release:
 `gh release edit <tag> --notes-file f` plus the CHANGELOG.md section, keeping
 the `## [x.y.z](compare) (date)` heading. All releases since 2026-12-01 were
 rewritten this way (2026-12-22).
@@ -224,14 +224,14 @@ approve. Manual fallback: the same `approve` call.
   does not exist in the installed gh (it prints help and looks like success).
   That push is by the user, so its runs are not parked. Never `--admin`.
 - Merging a release PR (only after the user approved the release): update it
-  if BEHIND, then `gh pr merge <n> --auto --merge --delete-branch` — GitHub
+  if BEHIND, then `gh pr merge <n> --auto --squash --delete-branch` — GitHub
   merges it the moment it is green. Afterwards only confirm
   `gh release view <repo>-v<version>`.
 
 ### Waiting on CI: don't block
 
 1. **Default: no wait.** Let GitHub do it: every PR gets
-   `gh pr merge --auto --merge --delete-branch`, and so does an approved
+   `gh pr merge --auto --squash --delete-branch`, and so does an approved
    release PR (see above).
 2. **When the result is needed** for the next step (e.g. links to passing
    runs for a hacs/default PR): wait in the background
@@ -341,7 +341,7 @@ contributors.home-assistant.io/marketplace/ (catalog + integrations guides).
 
 - Branch from `origin/main`; check the previous PR isn't merged before pushing
   more to its branch. PRs via `gh pr create --base main`, then
-  `gh pr merge --auto --merge --delete-branch`.
+  `gh pr merge --auto --squash --delete-branch`.
 - Consumer-facing metadata changes are `fix:`/`feat:` (release), not `chore:`.
 - Co-Authored-By trailer on commits; Claude Code attribution on PRs.
 - Pushes, PRs, releases and hacs/default submissions are public: they need

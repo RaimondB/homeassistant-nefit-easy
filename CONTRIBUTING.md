@@ -17,10 +17,10 @@ applies to people and to AI assistants (see `CLAUDE.md`).
    (`requirements_test.txt`, needs Python >= 3.13). It does **not** run
    hassfest or the HACS check; those only run in the Validate workflow.
 3. **Open a PR** to `main`, then enable auto-merge:
-   `gh pr merge <N> --auto --merge --delete-branch`.
-   Use a **merge commit**, not squash, so release-please sees every commit
-   message (including breaking markers). If you do squash, make the squash
-   commit message carry the marker.
+   `gh pr merge <N> --auto --squash --delete-branch`.
+   PRs are **squashed** (merge commits are switched off), so one PR is one
+   commit on `main` and one set of changelog lines. The squash commit keeps
+   the commit messages in its body, including breaking markers.
 4. **CI must pass**:
    | Job (workflow) | What it guarantees |
    |---|---|
@@ -85,10 +85,9 @@ Marketplace update dialog, so they're written for users, not developers.
   changes for users and ending with **"No action needed."** or **"Action
   needed: ..."**. The block can still be edited after merging, until the
   release PR merges.
-- The override also replaces the merge commit's copy of the PR title, which
-  otherwise lists every change twice (merge commits are kept so release-please
-  sees each commit; GitHub doesn't allow a blank merge-commit body together
-  with the "Merge pull request" title).
+- release-please applies the block to every commit that belongs to the PR.
+  With a merge commit that is two commits, so each line was listed twice;
+  that is why PRs are squashed. Check the release text after publishing.
 - Already published? Edit the release text with
   `gh release edit <tag> --notes-file <file>` and the matching section in
   `CHANGELOG.md`; keep the `## [x.y.z](compare link) (date)` heading.
