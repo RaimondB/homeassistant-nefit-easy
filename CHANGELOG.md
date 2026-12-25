@@ -2,13 +2,14 @@
 
 ## [1.2.5](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.4...homeassistant-nefit-easy-v1.2.5) (2026-12-25)
 
+### Fixed
 
-### Bug Fixes
+- Re-authentication now tells you whether the **access key** or the **password** was rejected, and the log says why. It is no longer blocked by an earlier connection failure, and the integration reloads once instead of twice afterwards.
+- **Hot water active** now shows whether the boiler is heating water. Until now it showed whether hot water was *enabled*. Reported in #59.
 
-* "Hot water active" now shows whether the boiler is heating water; until now it showed whether hot water was enabled. Action needed if you use it in an automation to see if hot water is enabled: use the "Hot water supply" switch instead. ([3442216](https://github.com/RaimondB/homeassistant-nefit-easy/commit/34422166be9d1fcdc7b9a07b597dc388e624d047))
-* "Hot water active" now shows whether the boiler is heating water; until now it showed whether hot water was enabled. Action needed if you use it in an automation to see if hot water is enabled: use the "Hot water supply" switch instead. ([0e31d6d](https://github.com/RaimondB/homeassistant-nefit-easy/commit/0e31d6d62bb3c25e7dbf0bea17564e4af7b8c9a7))
-* Re-authentication now tells you whether the access key or the password was rejected, and the log says why. It is no longer blocked by an earlier connection failure. No action needed. ([3442216](https://github.com/RaimondB/homeassistant-nefit-easy/commit/34422166be9d1fcdc7b9a07b597dc388e624d047))
-* Re-authentication now tells you whether the access key or the password was rejected, and the log says why. It is no longer blocked by an earlier connection failure. No action needed. ([0e31d6d](https://github.com/RaimondB/homeassistant-nefit-easy/commit/0e31d6d62bb3c25e7dbf0bea17564e4af7b8c9a7))
+### Upgrade notes
+
+**Action needed** if an automation uses *Hot water active* to see whether hot water is enabled: use the *Hot water supply* switch instead. Otherwise no action is needed: update through HACS or the Marketplace and restart Home Assistant.
 
 ## [1.2.4](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.3...homeassistant-nefit-easy-v1.2.4) (2026-12-22)
 
