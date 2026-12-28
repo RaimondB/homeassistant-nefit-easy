@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.6](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.5...homeassistant-nefit-easy-v1.2.6) (2026-12-28)
+
+
+### Bug Fixes
+
+* the README lists only features that exist. It promised a `nefit_easy.set_temperature` action and sensors for boiler block, lock and maintenance that were never there. No action needed. ([6846306](https://github.com/RaimondB/homeassistant-nefit-easy/commit/6846306c753d48c49554cd910b7cf40aede8be6d))
+* when Bosch's servers temporarily can't check your login, the integration tries again by itself instead of asking you to sign in again. No action needed. ([6846306](https://github.com/RaimondB/homeassistant-nefit-easy/commit/6846306c753d48c49554cd910b7cf40aede8be6d))
+
 ## [1.2.5](https://github.com/RaimondB/homeassistant-nefit-easy/compare/homeassistant-nefit-easy-v1.2.4...homeassistant-nefit-easy-v1.2.5) (2026-12-25)
 
 ### Fixed
