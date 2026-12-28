@@ -2,8 +2,9 @@
 
 The Marketplace extracts the archive straight into custom_components/<domain>/,
 so the integration's files go at the ZIP root (manifest.json at the top,
-brand/ as a subfolder). Caches are left out. The version in manifest.json must
-match the release tag, or the release would install the wrong version.
+brand/ as a subfolder), plus the LICENSE, whose notices must travel with the
+code. Caches are left out. The version in manifest.json must match the release
+tag, or the release would install the wrong version.
 
     python3 scripts/build_release_zip.py <tag> <output.zip>
 """
@@ -36,7 +37,11 @@ def main(tag: str, output: str) -> None:
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in files:
             archive.write(path, path.relative_to(integration).as_posix())
-    print(f"{output}: {len(files)} files from {integration.name}/, version {version}")
+        archive.write(ROOT / "LICENSE", "LICENSE")
+    print(
+        f"{output}: {len(files)} files from {integration.name}/ and the LICENSE, "
+        f"version {version}"
+    )
 
 
 if __name__ == "__main__":

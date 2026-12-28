@@ -246,13 +246,35 @@ async def test_rejected_credentials_at_setup_start_reauth(hass, mock_client) -> 
     mock_client.disconnect.assert_awaited()
 
 
-@pytest.mark.parametrize("condition", ["not-authorized", "temporary-auth-failure"])
+@pytest.mark.parametrize("condition", ["not-authorized", "account-disabled"])
 async def test_refused_login_names_the_access_key(xmpp, condition) -> None:
     failure = Failure()
     failure["condition"] = condition
     xmpp._on_failed_auth(failure)
     assert isinstance(xmpp._error, NefitAccessKeyError)
     assert condition in str(xmpp._error)
+
+
+@pytest.mark.parametrize("condition", ["temporary-auth-failure", "aborted"])
+async def test_temporary_login_failure_is_retried(hass, xmpp, condition) -> None:
+    """The backend can't check the login now: retry, don't ask to sign in."""
+    failure = Failure()
+    failure["condition"] = condition
+    xmpp._on_failed_auth(failure)
+    assert isinstance(xmpp._error, NefitConnectionError)
+
+    entry = MockConfigEntry(domain=DOMAIN, data=ENTRY_DATA)
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+    client.connect.side_effect = xmpp._error
+    with patch(
+        "custom_components.nefit_easy.async_create_client",
+        AsyncMock(return_value=client),
+    ):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
 
 
 async def test_unreadable_reply_names_the_password(hass) -> None:

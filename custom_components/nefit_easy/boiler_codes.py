@@ -1,6 +1,7 @@
 """Nefit/Bosch Easy boiler display-code -> human status.
 
-English code map adapted from the ksya/ha-nefiteasy integration (MIT),
+English code map adapted from the ksya/ha-nefiteasy integration (MIT,
+Copyright (c) 2021 @ksya, https://github.com/ksya/ha-nefiteasy; see LICENSE),
 extended with an ok/fault classification so a single "boiler problem"
 binary sensor and a friendly status sensor can both be derived from the
 appliance display code. Unmapped codes -> unknown (status falls back to

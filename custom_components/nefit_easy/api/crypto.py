@@ -1,6 +1,7 @@
 """AES-256-ECB body encryption for the Nefit/Bosch Easy protocol.
 
-Faithful port of nefit-easy-core/lib/encryption.js:
+Faithful port of nefit-easy-core/lib/encryption.js (MIT, Copyright (c) 2015
+Robert Klep, https://github.com/robertklep/nefit-easy-core; see LICENSE):
 
     MAGIC = <32 bytes>
     key   = MD5(accessKey || MAGIC) || MD5(MAGIC || password)   # 32 bytes

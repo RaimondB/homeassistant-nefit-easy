@@ -9,19 +9,22 @@ thermostats. This is a from-scratch Python rewrite of the functionality in
 encryption) is reimplemented in-repo; there is no third-party protocol
 dependency.
 
-> Status: **first release.** Supports most sensors and controls and allows for importing Gas-usage history in the Energy dashboard.
+## Features
 
-## Features (target)
-
-- **Climate**: current temperature, setpoint, manual/clock mode, fireplace
-  preset, holiday (read-only); `nefit_easy.set_temperature` service for
-  relative setpoint expressions (`setpoint + 1`, `in house temp - 0.5`, …).
-- **Sensors**: system pressure, supply/flow temperature, outdoor temperature,
-  indoor temperature, boiler status/cause code, boiler indicator.
-- **Binary sensors**: holiday, powersave, boiler block/lock/maintenance,
-  hot-water active.
-- **Switches**: hot-water supply, fireplace mode.
-- **Gas Usage History**: daily gas-usage history into the Energy dashboard.
+- **Climate**: current temperature and setpoint, manual mode (Heat) or the
+  thermostat's clock program (Auto), and a fireplace preset. Shows when the
+  boiler is heating the house.
+- **Sensors**: system pressure; supply, outdoor and indoor temperature; boiler
+  status, with the display and cause code as attributes; boiler indicator (off,
+  central heating or hot water); connection, which tells a Bosch backend outage
+  from an offline thermostat.
+- **Binary sensors**: holiday mode, powersave mode, hot water active, boiler
+  problem.
+- **Switches**: hot water supply, fireplace mode.
+- **Gas usage history** (optional): daily gas usage as long-term statistics,
+  which you can add to the Energy dashboard. The
+  `nefit_easy.import_gas_history` action imports it on demand. See
+  [Gas-usage statistics](#gas-usage-statistics-optional).
 
 ## Supported Home Assistant versions
 
@@ -217,6 +220,13 @@ For protocol-level debugging without Home Assistant, use the
 
 ## License
 
-MIT — see [LICENSE](LICENSE). 
-Protocol originally reverse-engineered by
-Robert Klep; [Node-RED implementation](https://github.com/RaimondB/node-red-contrib-nefit-easy) by Raimond Brookman as an improvement to the early work done by PepijnG.
+MIT, see [LICENSE](LICENSE).
+
+## Credits
+
+- **Robert Klep** reverse-engineered the protocol. The encryption is a port of his
+  [nefit-easy-core](https://github.com/robertklep/nefit-easy-core) (MIT).
+- **@ksya**: the boiler codes are adapted from
+  [ha-nefiteasy](https://github.com/ksya/ha-nefiteasy) (MIT).
+- The [Node-RED implementation](https://github.com/RaimondB/node-red-contrib-nefit-easy)
+  by Raimond Brookman improved on the early work by PepijnG.
