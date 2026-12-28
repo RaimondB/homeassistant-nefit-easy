@@ -35,6 +35,11 @@ _LOGGER = logging.getLogger(__name__)
 _PING_INTERVAL = 30.0
 _SERVER_PING_TIMEOUT = 10.0
 
+# SASL failures that say nothing about the credentials (RFC 6120, 6.5). Any
+# other condition asks the user to sign in again: which one Bosch sends for a
+# wrong access key isn't documented, and retrying that for ever would hide it.
+_TRANSIENT_SASL_CONDITIONS = frozenset({"temporary-auth-failure", "aborted"})
+
 
 class NefitXMPP(slixmpp.ClientXMPP):
     """Minimal XMPP client tuned for the Bosch Easy backend."""
@@ -229,16 +234,22 @@ class NefitXMPP(slixmpp.ClientXMPP):
         self._ready.set()
 
     def _on_failed_auth(self, event: object) -> None:
-        # The SASL condition (e.g. not-authorized) tells a wrong access key
-        # from a backend that can't check it right now.
+        # The SASL condition tells a refused access key from a backend that
+        # can't check it right now, which only needs a retry.
         try:
             condition = event["condition"]  # type: ignore[index]
         except (KeyError, TypeError):
             condition = "unknown"
         _LOGGER.warning("Nefit login refused by the backend (%s)", condition)
-        self._error = NefitAccessKeyError(
-            f"Access key rejected: the Nefit backend refused the login ({condition})"
-        )
+        if condition in _TRANSIENT_SASL_CONDITIONS:
+            self._error = NefitConnectionError(
+                f"The Nefit backend can't check the login right now ({condition})"
+            )
+        else:
+            self._error = NefitAccessKeyError(
+                "Access key rejected: the Nefit backend refused the login "
+                f"({condition})"
+            )
         self._ready.set()
 
     def _on_connection_failed(self, reason: object) -> None:
